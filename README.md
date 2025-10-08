@@ -1,16 +1,36 @@
-# React + Vite
+![alt text](C:\Users\ПК\address-book\image.png)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
-Currently, two official plugins are available:
+App holds the global state: entries[] and query.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+AddressForm → App: when the form is submitted, it calls onAdd(entry) to append a new contact to entries.
 
-## React Compiler
+App → AddressTable: App passes the filtered list as items.
 
-The React Compiler is currently not compatible with SWC. See [this issue](https://github.com/vitejs/vite-plugin-react/issues/428) for tracking the progress.
+AddressTable → App: inline edit triggers onEdit(id, patch) to update a row in entries.
 
-## Expanding the ESLint configuration
+SearchBar ↔ App: App passes value={query}; the search input calls onChange(query) to update query.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Solid arrows = data/handlers; dashed arrows = props flowing down (controlled components).
+
+
+
+
+Lifting State Up — список entries та query зберігаються у App, спільні для форми, пошуку й таблиці.
+
+Controlled Components — інпути у AddressForm, SearchBar і режимі редагування керуються станом (value + onChange).
+
+Callback Props (Inversion of Control) — AddressForm → onAdd, AddressTable → onEdit, SearchBar → onChange піднімають події до App.
+
+Unidirectional Data Flow — дані течуть зверху вниз через props, а зміни піднімаються колбеками.
+
+Immutable State Updates — оновлення масиву через map/spread (setEntries(prev => ...)) без мутацій.
+
+Derived/Selector State — мемоізована вибірка filtered через useMemo (похідний стан від entries і query).
+
+Inline Editing Pattern — локальний draft у таблиці для редагування рядка з валідацією перед збереженням.
+
+Empty State & Validation UX — «No data to display» та помилки під полями (червоним).
+
+
+
